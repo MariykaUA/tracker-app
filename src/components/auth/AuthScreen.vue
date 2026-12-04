@@ -79,9 +79,13 @@ const emit = defineEmits<{ submit: [] }>()
 }
 
 // Fills the screen like the prototype, but grows rather than squashing its
-// fields when they need more room (errors, large text)
+// fields when they need more room (errors, large text). On wide screens it
+// stops at 420px, centred.
 .auth-screen__form {
   flex: 1 0 auto;
+  align-self: center;
+  width: 100%;
+  max-width: 420px;
 }
 
 .auth-screen__submit {
