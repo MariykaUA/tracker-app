@@ -66,10 +66,10 @@ $color-earlier-empty: rgba(255, 255, 255, 0.55); // a day with nothing written
 // Confetti on the Done screen, in the order the pieces use them
 $confetti-colors: #cdb4db, #ffc8dd, #ffafcc, #bde0fe, #a2d2ff, #ffffff;
 
-// Tracker scales, level 1 → 5. The source of truth is constants/trackers.ts (mirrors
+// Tracker scales, level 1 → n. The source of truth is constants/trackers.ts (mirrors
 // the prototype's TR and FG tables), so they're listed here for reference only:
-// sleep (by how rested): #0b0c10 #1f2833 #c5c6c7 #45a29e #66fcf1
-// steps (share of goal): #d7c0d0 #f7c7db #f79ad3 #c86fc9 #8e518d
+// sleep (Tired → Rested, 3 levels since v2): #1f2833 #c5c6c7 #45a29e
+// steps (Light < 7,500 · Almost there · Goal met 15,000+): #f7c7db #c86fc9 #8e518d
 // mood (Very Bad → Great): #231c07 #8b2635 #7c9082 #ffe787 #2cf6b3
 // anxiety (Calm → High): #a5ffd6 #ffa69e #ff686b
 // crying (No tears → A good cry): #bfdbf7 #1f7a8c #022b3a

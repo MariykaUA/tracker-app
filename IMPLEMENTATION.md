@@ -302,9 +302,9 @@ $color-track: #e9deef;       // slider track, upcoming stepper segments
 $color-fill: #c86fc9;        // slider fill
 $color-focus: $color-ink;    // 3px focus ring, 3px offset
 
-// Tracker scales: level 1 → 5 (from constants/trackers.ts, which mirrors the prototype)
-// sleep (by how rested): #0b0c10 #1f2833 #c5c6c7 #45a29e #66fcf1
-// steps (share of goal): #d7c0d0 #f7c7db #f79ad3 #c86fc9 #8e518d
+// Tracker scales: level 1 → n (from constants/trackers.ts, which mirrors the prototype)
+// sleep (Tired → Rested, 3 levels since v2): #1f2833 #c5c6c7 #45a29e
+// steps (Light < 7,500 · Almost there · Goal met 15,000+): #f7c7db #c86fc9 #8e518d
 // mood (Very Bad → Great): #231c07 #8b2635 #7c9082 #ffe787 #2cf6b3
 // anxiety (Calm → High): #a5ffd6 #ffa69e #ff686b
 // crying (No tears → A good cry): #bfdbf7 #1f7a8c #022b3a
@@ -521,7 +521,7 @@ Fields mirror the prototype's check-in exactly:
 | Field | Type | Values | From check-in step |
 |---|---|---|---|
 | `hours` | number | 0–12, steps of 0.5 | 1 Sleep: "Hours slept" |
-| `rested` | number | 1 Drained · 2 Tired · 3 Okay · 4 Rested · 5 Fully rested | 1 Sleep: "How rested do you feel?" |
+| `rested` | number | 2 Tired · 3 Okay · 4 Rested (v2). Days saved before v2 hold 1–5 (Drained → Fully rested) and read as 1–2 Tired, 3 Okay, 4–5 Rested; they are never rewritten | 1 Sleep: "How rested do you feel?" |
 | `steps` | number | 0 and up | 2 Steps: "Steps walked" |
 | `mood` | string | `bad` (Very Bad) · `low` (Not Good) · `okay` · `good` · `great` | 3 Mood |
 | `note` | string | optional short note, shown under Notes in the mood month view | 3 Mood |
@@ -549,7 +549,7 @@ Fields mirror the prototype's check-in exactly:
 }
 ```
 
-Labels, colours and level rules (e.g. steps level = share of the 15,000 goal) live in `constants/trackers.ts`, copied from the prototype's tracker definitions, so the database only stores the raw values.
+Labels, colours and level rules (e.g. steps: Light under 7,500, Almost there 7,500–14,999, Goal met from the 15,000 goal) live in `constants/trackers.ts`, copied from the prototype's tracker definitions, so the database only stores the raw values.
 
 **How the new year works**
 
