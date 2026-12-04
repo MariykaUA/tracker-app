@@ -14,7 +14,7 @@ import {
 } from 'firebase/firestore'
 import { db } from '@/firebase'
 import { yearOf, monthOf } from '@/utils/date'
-import type { DateKey, DayValues, Entry, EntriesByDate } from '@/types/entry'
+import type { DateKey, DayAnswers, Entry, EntriesByDate } from '@/types/entry'
 
 // users/{uid}: the list of years that have data
 interface UserDoc {
@@ -32,7 +32,7 @@ const entriesRef = (uid: string) => collection(db, 'users', uid, 'entries')
 export async function saveDay(
   uid: string,
   dateKey: DateKey,
-  data: Partial<DayValues>,
+  data: DayAnswers,
 ): Promise<void> {
   const year = yearOf(dateKey)
   const batch = writeBatch(db)

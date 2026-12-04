@@ -4,7 +4,7 @@ import { loadYear, loadYears, saveDay } from '@/services/entries.service'
 import { getServerNow } from '@/services/time.service'
 import { monthOf, toDateKey, weekOf, yearOf } from '@/utils/date'
 import { useAuthStore } from './auth.store'
-import type { DateKey, DayValues, EntriesByDate, Entry, WeekDay } from '@/types/entry'
+import type { DateKey, DayAnswers, EntriesByDate, Entry, WeekDay } from '@/types/entry'
 
 export const useEntriesStore = defineStore('entries', () => {
   const auth = useAuthStore()
@@ -107,7 +107,7 @@ export const useEntriesStore = defineStore('entries', () => {
   // Updates the cache first so the UI changes instantly, then saves. The save
   // resolves once the server has it; offline it stays pending until the
   // connection is back, so the UI shouldn't wait on it to move on.
-  async function save(dateKey: DateKey, data: Partial<DayValues>): Promise<void> {
+  async function save(dateKey: DateKey, data: DayAnswers): Promise<void> {
     const uid = requireUid()
     const year = yearOf(dateKey)
     const yearEntries = (entriesByYear.value[year] ??= {})

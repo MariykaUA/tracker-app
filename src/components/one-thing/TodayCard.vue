@@ -5,7 +5,7 @@ import { buzz, TAP } from '@/services/haptics.service'
 // Today's one thing at the top of the One thing tab: a prompt to write it,
 // or what was written with "Written" and "Edit"
 defineProps<{
-  text?: string
+  text?: string | null // null: skipped in the check-in
   to: RouteLocationRaw
 }>()
 </script>
