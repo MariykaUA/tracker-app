@@ -18,10 +18,12 @@ const isLoading = ref(true)
 // The highlight opens today's one thing in the one-day editor, as in the prototype
 const editHighlight = computed(() => editDay(entries.todayKey, LAST_STEP))
 
-// This week can start in last year, so the store loads every year it touches
+// This week can start in last year, so the store loads every year it touches.
+// Today is read again, in case a check-in was carried on from another device.
 onMounted(async () => {
   try {
     await entries.fetchWeek()
+    await entries.fetchDay(entries.todayKey)
   } catch (error) {
     console.error(error)
   } finally {
