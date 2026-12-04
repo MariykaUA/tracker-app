@@ -3,6 +3,7 @@ import { nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AuthScreen from '@/components/auth/AuthScreen.vue'
 import BaseField from '@/components/base/BaseField.vue'
+import FormError from '@/components/base/FormError.vue'
 import { AUTH_ERROR_MESSAGES } from '@/constants/auth'
 import { AuthError } from '@/services/auth.service'
 import { useAuthStore } from '@/stores/auth.store'
@@ -83,14 +84,15 @@ async function submit(): Promise<void> {
       v-model="name"
       label="Your name"
       autocomplete="given-name"
-      hint="Shown on your home screen"
+      autocapitalize="words"
+      hint="Shown on your home screen."
     />
     <BaseField
       ref="usernameField"
       v-model="username"
       label="Username"
       autocomplete="username"
-      hint="Letters and numbers. You sign in with it."
+      hint="3–20 letters or numbers. You sign in with it."
       :error="usernameError"
     />
     <BaseField
@@ -98,17 +100,10 @@ async function submit(): Promise<void> {
       v-model="password"
       label="Password"
       autocomplete="new-password"
-      hint="At least 6 characters"
+      hint="At least 6 characters."
       password
       :error="passwordError"
     />
-    <p v-if="formError" role="alert" class="create-account__error">{{ formError }}</p>
+    <FormError v-if="formError">{{ formError }}</FormError>
   </AuthScreen>
 </template>
-
-<style scoped lang="scss">
-.create-account__error {
-  color: $color-ink;
-  @include type('small');
-}
-</style>
