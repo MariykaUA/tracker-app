@@ -1,4 +1,4 @@
-// The three ways to look at a tracker: Calendar (the year), Month and Week
+// The three ways to look at a tracker: Week, Month and Year
 export type RangeView = 'year' | 'month' | 'week'
 
 // What the two cards under the month and week views say, and the note over the week chart

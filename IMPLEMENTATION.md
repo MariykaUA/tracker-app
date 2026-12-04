@@ -151,7 +151,7 @@ tracker-app/
 │   │
 │   ├── views/                   # One per route, composes components
 │   │   ├── HomeView.vue         # "Your week": highlight card + 5 tracker cards
-│   │   ├── TrackerView.vue      # One view for all 5 trackers: Calendar / Month / Week
+│   │   ├── TrackerView.vue      # One view for all 5 trackers: Week / Month / Year (opens on Month)
 │   │   ├── OneThingView.vue     # "One thing of today" + earlier days
 │   │   ├── CheckinView.vue      # 6-step daily check-in (also edits a missed day)
 │   │   └── DoneView.vue         # "You're done for today!" summary
@@ -170,9 +170,10 @@ tracker-app/
 │   │   │   ├── HighlightCard.vue
 │   │   │   └── TrackerWeekCard.vue
 │   │   ├── calendar/            # Shared by all five trackers
-│   │   │   ├── RangeTabs.vue    # Calendar · Month · Week
+│   │   │   ├── RangeTabs.vue    # Week · Month · Year
 │   │   │   ├── YearGrid.vue     # 12 × 31 year in pixels
-│   │   │   ├── MonthCalendar.vue
+│   │   │   ├── MonthCalendar.vue # tap a logged day to select it
+│   │   │   ├── DayCard.vue      # the selected day: level, chips, "Edit day"
 │   │   │   ├── WeekBars.vue
 │   │   │   ├── TrackerLegend.vue
 │   │   │   └── PeriodSwitcher.vue # ‹ October 2026 › / ‹ 2026 ›
@@ -829,7 +830,7 @@ Every screen below is an artboard in the [Tracker App Prototype](https://claude.
 | `/account` | `AccountView` | 21 Account | Name and username, **Sign out**, and the Delete account section linking to `/account/delete` |
 | `/account/delete` | `DeleteAccountView` | 22 Delete account | What gets deleted, password to confirm, **Delete forever** and **Keep my account** |
 | `/one-thing` | `OneThingView` | Most important | "One thing of today" plus earlier days; empty days offer "Add" |
-| `/tracker/:id` | `TrackerView` | Sleep / Steps / Mood / Anxiety / Crying calendar, Mood month, Sleep week | One view for all five trackers with **Calendar** (year grid, "2026 so far"), **Month** and **Week** tabs |
+| `/tracker/:id` | `TrackerView` | Sleep / Steps / Mood / Anxiety / Crying calendar, Mood month, Sleep week; v2: Mood / Sleep / Steps month, Sleep / Steps year | One view for all five trackers with **Week**, **Month** and **Year** tabs (year grid, "2026 so far"). Opens on Month; tapping a logged day there shows its day card with **Edit day** |
 | `/checkin` | `CheckinView` | Check-in 1–6 | Six steps: Sleep → Steps → Mood → Anxiety → Crying → Most important, with Back / Next / Done |
 | `/checkin?date=2026-10-04` | `CheckinView` | Edit a missed day | Same steps for a past day, opened by tapping an empty day; "Save" instead of "Next" |
 | `/done` | `DoneView` | Done | "You're done for today!" summary with confetti |

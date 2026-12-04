@@ -37,9 +37,9 @@ describe('dayCell', () => {
     expect([color(1), color(2)]).toEqual(['#1f2833', '#1f2833'])
     expect(color(3)).toBe('#c5c6c7')
     expect([color(4), color(5)]).toEqual(['#45a29e', '#45a29e'])
-    expect(dayCell('sleep', TODAY, day(TODAY, { hours: 9, rested: 5 }), TODAY, shortDate).label).toBe(
-      '8 October: 9 hours, felt rested',
-    )
+    expect(
+      dayCell('sleep', TODAY, day(TODAY, { hours: 9, rested: 5 }), TODAY, shortDate).label,
+    ).toBe('8 October: 9 hours, felt rested')
   })
 
   it('levels steps from the count: light, almost there, goal met', () => {

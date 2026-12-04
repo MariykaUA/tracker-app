@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import DayCard from '@/components/calendar/DayCard.vue'
 import MonthCalendar from '@/components/calendar/MonthCalendar.vue'
 import MoodNotes from '@/components/calendar/MoodNotes.vue'
 import RangeTabs from '@/components/calendar/RangeTabs.vue'
@@ -12,15 +13,24 @@ import { TRACKERS } from '@/constants/trackers'
 import { editDay } from '@/router/links'
 import { buzz, TAP } from '@/services/haptics.service'
 import { useEntriesStore } from '@/stores/entries.store'
-import { dateKeyOf, dateRange, daysInMonth, monthName, monthOf, yearOf } from '@/utils/date'
+import { isLogged } from '@/utils/checkin'
+import {
+  dateKeyOf,
+  dateRange,
+  daysInMonth,
+  monthName,
+  monthOf,
+  parseDateKey,
+  yearOf,
+} from '@/utils/date'
 import { summarize } from '@/utils/stats'
 import type { RangeView } from '@/types/calendar'
 import type { DateKey, TrackerId, WeekDay } from '@/types/entry'
 
-// One view for all five trackers: Calendar (the year), Month and Week
+// One view for all five trackers: Week, Month and Year
 const props = defineProps<{ trackerId: TrackerId }>()
 
-const VIEWS: readonly RangeView[] = ['year', 'month', 'week']
+const VIEWS: readonly RangeView[] = ['week', 'month', 'year']
 
 const entries = useEntriesStore()
 const route = useRoute()
@@ -34,21 +44,42 @@ const isThisYear = computed(() => year.value === yearOf(entries.todayKey))
 const thisMonth = computed(() => monthOf(entries.todayKey))
 const lastMonth = isThisYear.value ? thisMonth.value : 12
 
-// The chosen view and month are kept in the address (?view=month&month=9), so
+// The chosen view, month and day are kept in the address (?view=month&month=9&day=…), so
 // coming back from the one-day editor returns to the same place, as in the
-// prototype. The month view opens on this month, or December of an earlier year.
+// prototype. A tracker opens on the month view (v2), on this month, or December
+// of an earlier year.
 const queryMonth = Number(route.query.month)
-const view = ref<RangeView>(
-  VIEWS.find((option) => option === route.query.view) ?? 'year',
-)
+const view = ref<RangeView>(VIEWS.find((option) => option === route.query.view) ?? 'month')
 const month = ref(
   Number.isInteger(queryMonth) && queryMonth >= 1 && queryMonth <= lastMonth
     ? queryMonth
     : lastMonth,
 )
 
-watch([view, month], () => {
-  const query = view.value === 'month' ? { view: view.value, month: month.value } : { view: view.value }
+// The day picked in the month view, while it's in the month on screen
+const queryDay = parseDateKey(route.query.day)
+const selectedDay = ref<DateKey | null>(
+  queryDay && yearOf(queryDay) === year.value && monthOf(queryDay) === month.value
+    ? queryDay
+    : null,
+)
+const selectedEntry = computed(() => {
+  const entry = selectedDay.value ? entries.entries[selectedDay.value] : undefined
+  return entry && isLogged(props.trackerId, entry) ? entry : undefined
+})
+
+// Another month or view starts without a picked day
+watch([view, month], () => (selectedDay.value = null))
+
+watch([view, month, selectedDay], () => {
+  const query =
+    view.value === 'month'
+      ? {
+          view: view.value,
+          month: month.value,
+          ...(selectedDay.value && { day: selectedDay.value }),
+        }
+      : { view: view.value }
   void router.replace({ query })
 })
 
@@ -138,11 +169,18 @@ onMounted(async () => {
       <MonthCalendar
         v-if="view === 'month'"
         v-model:month="month"
+        v-model:selected="selectedDay"
         :tracker-id="trackerId"
         :year="year"
         :entries="entries.entries"
         :today-key="entries.todayKey"
         @pick="openDay"
+      />
+      <DayCard
+        v-if="view === 'month' && selectedDay && selectedEntry"
+        :tracker-id="trackerId"
+        :date="selectedDay"
+        :entry="selectedEntry"
       />
       <WeekBars
         v-else
