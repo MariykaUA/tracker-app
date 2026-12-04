@@ -2,49 +2,16 @@
 import { computed, onMounted } from 'vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import PebbleCelebrating from '@/components/mascot/PebbleCelebrating.vue'
-import { TRACKER_ORDER, TRACKERS } from '@/constants/trackers'
 import { useEntriesStore } from '@/stores/entries.store'
-import { isLogged } from '@/utils/checkin'
+import { dayChips } from '@/utils/chips'
 import { yearOf } from '@/utils/date'
-import { formatHours } from '@/utils/format'
-import type { Entry, TrackerId } from '@/types/entry'
-
-interface Chip {
-  tracker: TrackerId
-  text: string
-  color: string
-  ink: string
-}
-
-// How each tracker is summed up in its chip, as in the prototype
-const CHIP_TEXT: Record<TrackerId, (entry: Entry) => string> = {
-  sleep: (entry) => `${formatHours(entry.hours ?? 0)} h slept`,
-  steps: (entry) => TRACKERS.steps.say(entry),
-  mood: (entry) => `Mood: ${TRACKERS.mood.say(entry)}`,
-  anxiety: (entry) => `Anxiety: ${TRACKERS.anxiety.say(entry)}`,
-  crying: (entry) => TRACKERS.crying.say(entry),
-}
 
 const CONFETTI_PIECES = 18
 
 const entries = useEntriesStore()
 
 // One chip per tracker logged today, in its level's colour
-const chips = computed<Chip[]>(() => {
-  const entry = entries.todayEntry
-  if (!entry) return []
-
-  return TRACKER_ORDER.filter((tracker) => isLogged(tracker, entry)).map((tracker) => {
-    const def = TRACKERS[tracker]
-    const level = def.level(entry)
-    return {
-      tracker,
-      text: CHIP_TEXT[tracker](entry),
-      color: def.colors[level - 1] ?? '',
-      ink: def.ink[level - 1] ?? '',
-    }
-  })
-})
+const chips = computed(() => dayChips(entries.todayEntry))
 
 // Normally already loaded by the check-in; needed when Done is opened directly
 onMounted(() => {
