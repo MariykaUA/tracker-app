@@ -828,7 +828,7 @@ Every screen below is an artboard in the [Tracker App Prototype](https://claude.
 |---|---|---|---|
 | `/sign-in` | `SignInView` | 18 Sign in | Username and password; link to Create an account |
 | `/create-account` | `CreateAccountView` | 19 Create an account | Name, username, password; keeps an anonymous session's entries |
-| `/` | `HomeView` | Home, 20 Home signed in | Date, "Your week, <name>": today's highlight card and one card per tracker with this week's M–S dots. Pebble in the header links to Account ("Your account") |
+| `/` | `HomeView` | Home, 20 Home signed in; v2: Home in progress, Home today logged | Date, "Your week, <name>": today's highlight card and one card per tracker with this week's M–S dots (skipped days dashed `#c23a7e`). Pebble in the header links to Account ("Your account"). Above the nav: "Check in"; halfway, "X of 6 answered" dots and "Continue check-in"; once every question is answered or skipped, "Today is logged." (+ "<Tracker> skipped.") and a light "Edit today" |
 | `/account` | `AccountView` | 21 Account | Name and username, **Sign out**, and the Delete account section linking to `/account/delete` |
 | `/account/delete` | `DeleteAccountView` | 22 Delete account | What gets deleted, password to confirm, **Delete forever** and **Keep my account** |
 | `/one-thing` | `OneThingView` | Most important | "One thing of today" plus earlier days; empty days offer "Add" |
