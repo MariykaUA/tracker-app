@@ -10,8 +10,9 @@ import { dayOf, longDate, monthName, monthOf, yearOf } from '@/utils/date'
 import type { DateKey, EntriesByDate, TrackerId } from '@/types/entry'
 
 // One month of one tracker, Monday first. Earlier months of the year can be
-// browsed; months still to come can't, as in the prototype. Tapping a day
-// opens it in the one-day editor.
+// browsed; months still to come can't, as in the prototype. Tapping a logged
+// day selects it (v2: the view shows its day card); tapping an empty day opens
+// it in the one-day editor, as its label says.
 const props = defineProps<{
   trackerId: TrackerId
   year: number
@@ -19,9 +20,10 @@ const props = defineProps<{
   todayKey: DateKey
 }>()
 
-defineEmits<{ pick: [date: DateKey] }>()
+const emit = defineEmits<{ pick: [date: DateKey] }>()
 
 const month = defineModel<number>('month', { required: true })
+const selected = defineModel<DateKey | null>('selected', { default: null })
 
 const WEEKDAY_LETTERS = 'MTWTFSS'.split('')
 
@@ -41,6 +43,12 @@ const cells = computed<(DayCell | null)[]>(() =>
 function moveMonth(delta: number): void {
   buzz(TAP)
   month.value = Math.min(lastMonth.value, Math.max(1, month.value + delta))
+}
+
+function tap(cell: DayCell): void {
+  if (cell.state !== 'logged') return emit('pick', cell.date)
+  buzz(TAP)
+  selected.value = selected.value === cell.date ? null : cell.date
 }
 </script>
 
@@ -68,12 +76,16 @@ function moveMonth(delta: number): void {
             v-if="cell"
             type="button"
             class="month-calendar__day"
-            :class="[`month-calendar__day--${cell.state}`, { 'is-today': cell.isToday }]"
+            :class="[
+              `month-calendar__day--${cell.state}`,
+              { 'is-today': cell.isToday, 'is-selected': selected === cell.date },
+            ]"
             :style="cell.color ? { backgroundColor: cell.color, color: cell.ink } : undefined"
             :disabled="cell.state === 'future'"
             :aria-label="cell.label"
             :aria-current="cell.isToday ? 'date' : undefined"
-            @click="$emit('pick', cell.date)"
+            :aria-pressed="cell.state === 'logged' ? selected === cell.date : undefined"
+            @click="tap(cell)"
           >
             {{ dayOf(cell.date) }}
           </button>
@@ -135,6 +147,12 @@ $cell: $tap-target;
 
 .month-calendar__day--empty.is-today {
   box-shadow: $shadow-today;
+}
+
+// The picked day: a pink ring outside the cell (v2)
+.month-calendar__day.is-selected {
+  outline: 3px solid $color-accent;
+  outline-offset: 2px;
 }
 
 // Days still to come: dashed and muted
