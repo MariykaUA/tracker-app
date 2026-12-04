@@ -21,6 +21,7 @@ import type { CheckinDraft } from '@/types/checkin'
 const props = defineProps<{
   step: number
   wondering?: boolean // the editor on a day with no answer yet: Pebble wonders on white
+  skippable?: boolean // the daily check-in: the questions mention Skip
 }>()
 
 const draft = defineModel<CheckinDraft>('draft', { required: true })
@@ -65,8 +66,8 @@ defineExpose({ focusTitle })
     <SleepStep v-if="step === 0" v-model:hours="draft.hours" v-model:rested="draft.rested" />
     <StepsStep v-else-if="step === 1" v-model="draft.steps" />
     <MoodStep v-else-if="step === 2" v-model="draft.mood" />
-    <AnxietyStep v-else-if="step === 3" v-model="draft.anx" />
-    <CryingStep v-else-if="step === 4" v-model="draft.cry" />
+    <AnxietyStep v-else-if="step === 3" v-model="draft.anx" :skippable="skippable" />
+    <CryingStep v-else-if="step === 4" v-model="draft.cry" :skippable="skippable" />
     <OneThingStep v-else v-model="draft.imp" />
   </div>
 </template>

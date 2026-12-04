@@ -22,7 +22,11 @@ export interface DayValues {
   imp: string
 }
 
-export interface Entry extends Partial<DayValues> {
+// What a day holds for each value: missing until its question is answered,
+// null when it was skipped (v2), so a half-finished check-in knows where it stopped
+export type DayAnswers = { [K in keyof DayValues]?: DayValues[K] | null }
+
+export interface Entry extends DayAnswers {
   date: DateKey
   year: number
   month: number

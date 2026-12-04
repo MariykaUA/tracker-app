@@ -2,16 +2,33 @@
 import { computed, onMounted } from 'vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import PebbleCelebrating from '@/components/mascot/PebbleCelebrating.vue'
+import { editDay } from '@/router/links'
 import { useEntriesStore } from '@/stores/entries.store'
 import { dayChips } from '@/utils/chips'
 import { yearOf } from '@/utils/date'
+import { addLabel, skippedChip, skippedLead, skippedSteps, stepOf } from '@/utils/skips'
+
+interface Chip {
+  step: number
+  text: string
+  color?: string // logged: the level's colour; skipped: dashed, no fill
+  ink?: string
+}
 
 const CONFETTI_PIECES = 18
 
 const entries = useEntriesStore()
 
-// One chip per tracker logged today, in its level's colour
-const chips = computed(() => dayChips(entries.todayEntry))
+const skipped = computed(() => skippedSteps(entries.todayEntry))
+
+// One chip per question in check-in order: logged ones in their level's
+// colour, skipped ones dashed (v2)
+const chips = computed<Chip[]>(() =>
+  [
+    ...dayChips(entries.todayEntry).map((chip) => ({ ...chip, step: stepOf(chip.tracker) })),
+    ...skipped.value.map((step) => ({ step, text: skippedChip(step) })),
+  ].sort((a, b) => a.step - b.step),
+)
 
 // Normally already loaded by the check-in; needed when Done is opened directly
 onMounted(() => {
@@ -38,17 +55,37 @@ onMounted(() => {
           </svg>
         </div>
       </div>
-      <h1 tabindex="-1" class="done__title">You're done for today!</h1>
+      <div class="done__titles">
+        <h1 tabindex="-1" class="done__title">You're done for today!</h1>
+        <p v-if="skipped.length" class="done__lead">{{ skippedLead(skipped) }}</p>
+      </div>
       <ul v-if="chips.length" class="done__chips">
         <li
           v-for="chip in chips"
-          :key="chip.tracker"
+          :key="chip.step"
           class="done__chip"
-          :style="{ backgroundColor: chip.color, color: chip.ink }"
+          :class="{ 'done__chip--skipped': !chip.color }"
+          :style="chip.color ? { backgroundColor: chip.color, color: chip.ink } : undefined"
         >
           {{ chip.text }}
         </li>
       </ul>
+      <!-- Each skipped question opens on its own, for today -->
+      <div v-if="skipped.length" class="done__adds">
+        <BaseButton
+          v-for="step in skipped"
+          :key="step"
+          variant="light"
+          size="sm"
+          class="done__add"
+          :to="editDay(entries.todayKey, step)"
+        >
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>{{ addLabel(step) }}</span>
+        </BaseButton>
+      </div>
     </div>
 
     <BaseButton variant="light" to="/" replace class="done__home">
@@ -145,8 +182,22 @@ onMounted(() => {
   }
 }
 
+.done__titles {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-2;
+}
+
 .done__title {
   @include type('title');
+}
+
+.done__lead {
+  max-width: 300px;
+  color: $color-ink-soft;
+  @include type('body');
+  font-weight: 700;
 }
 
 .done__chips {
@@ -164,6 +215,39 @@ onMounted(() => {
   border-radius: $radius-pill;
   box-shadow: $shadow-cell;
   @include type('label');
+}
+
+// A skipped question: dashed, unfilled; 1px less padding for the thicker border
+.done__chip--skipped {
+  padding: 5px 13px;
+  border: $border-skipped;
+  background: $color-card-soft;
+  box-shadow: none;
+  color: $color-ink;
+}
+
+.done__adds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-2;
+}
+
+// The small light button, sized to its words
+.done__add {
+  gap: 6px;
+  width: auto;
+  padding: 0 $space-4;
+  font-size: 1rem;
+  line-height: 1.25rem;
+
+  svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
 }
 
 .done__home {

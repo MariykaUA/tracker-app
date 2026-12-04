@@ -14,7 +14,7 @@ import {
 } from 'firebase/firestore'
 import { db } from '@/firebase'
 import { yearOf, monthOf } from '@/utils/date'
-import type { DateKey, DayValues, Entry, EntriesByDate } from '@/types/entry'
+import type { DateKey, DayAnswers, Entry, EntriesByDate } from '@/types/entry'
 
 // users/{uid}: the list of years that have data
 interface UserDoc {
@@ -29,11 +29,7 @@ const entriesRef = (uid: string) => collection(db, 'users', uid, 'entries')
 // Save or update one day. merge: true keeps other trackers intact.
 // One batch, so the day and its year are queued together when offline;
 // two awaited writes would hold back the second until the first reached the server.
-export async function saveDay(
-  uid: string,
-  dateKey: DateKey,
-  data: Partial<DayValues>,
-): Promise<void> {
+export async function saveDay(uid: string, dateKey: DateKey, data: DayAnswers): Promise<void> {
   const year = yearOf(dateKey)
   const batch = writeBatch(db)
 
@@ -58,6 +54,13 @@ export async function loadYear(uid: string, year: number): Promise<EntriesByDate
   )
   const snap = await getDocs(q)
   return Object.fromEntries(snap.docs.map((d) => [d.id, d.data() as Entry]))
+}
+
+// One day as the server has it now (or the offline cache when there's no
+// connection), e.g. a check-in carried on from another device
+export async function loadDay(uid: string, dateKey: DateKey): Promise<Entry | undefined> {
+  const snap = await getDoc(doc(entriesRef(uid), dateKey))
+  return snap.exists() ? (snap.data() as Entry) : undefined
 }
 
 // Years that have data, e.g. [2026, 2027]

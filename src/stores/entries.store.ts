@@ -1,10 +1,10 @@
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
-import { loadYear, loadYears, saveDay } from '@/services/entries.service'
+import { loadDay, loadYear, loadYears, saveDay } from '@/services/entries.service'
 import { getServerNow } from '@/services/time.service'
 import { monthOf, toDateKey, weekOf, yearOf } from '@/utils/date'
 import { useAuthStore } from './auth.store'
-import type { DateKey, DayValues, EntriesByDate, Entry, WeekDay } from '@/types/entry'
+import type { DateKey, DayAnswers, EntriesByDate, Entry, WeekDay } from '@/types/entry'
 
 export const useEntriesStore = defineStore('entries', () => {
   const auth = useAuthStore()
@@ -93,6 +93,17 @@ export const useEntriesStore = defineStore('entries', () => {
     return load
   }
 
+  // Reads one day again, over the cached copy: a check-in may have been carried
+  // on from another device since its year was loaded
+  async function fetchDay(dateKey: DateKey): Promise<void> {
+    const uid = requireUid()
+    const started = generation
+    const entry = await loadDay(uid, dateKey)
+    if (!entry || started !== generation) return
+    const yearEntries = (entriesByYear.value[yearOf(dateKey)] ??= {})
+    yearEntries[dateKey] = entry
+  }
+
   // The year(s) this week falls in, for the Home cards and Week view
   async function fetchWeek(): Promise<void> {
     const weekYears = new Set(weekOf(todayKey.value).map(yearOf))
@@ -107,7 +118,7 @@ export const useEntriesStore = defineStore('entries', () => {
   // Updates the cache first so the UI changes instantly, then saves. The save
   // resolves once the server has it; offline it stays pending until the
   // connection is back, so the UI shouldn't wait on it to move on.
-  async function save(dateKey: DateKey, data: Partial<DayValues>): Promise<void> {
+  async function save(dateKey: DateKey, data: DayAnswers): Promise<void> {
     const uid = requireUid()
     const year = yearOf(dateKey)
     const yearEntries = (entriesByYear.value[year] ??= {})
@@ -173,6 +184,7 @@ export const useEntriesStore = defineStore('entries', () => {
     refreshToday,
     fetchYears,
     fetchYear,
+    fetchDay,
     fetchWeek,
     setYear,
     save,

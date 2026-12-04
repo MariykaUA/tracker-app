@@ -564,6 +564,8 @@ Nothing is archived, copied or reset.
 
 **Why each tracker is optional in an entry:** you might log mood but not sleep. Saves use `merge: true`, so saving one tracker never erases another.
 
+**Skipped vs not answered yet (v2):** each check-in step is saved on today's entry as soon as it's answered. **Skip** saves that step's fields as `null` (sleep: `hours` and `rested`). So a field that's **missing** means the question hasn't been reached yet, and **`null`** means it was skipped. The check-in reopens on the first missing question (`firstOpen` in `utils/checkin.ts`), reading today's entry from the server first (`fetchDay`), so a half-finished check-in carries on after closing the app or on another device. Everything that shows values treats `null` as not logged.
+
 ---
 
 ## 10. Data layer code
@@ -831,9 +833,9 @@ Every screen below is an artboard in the [Tracker App Prototype](https://claude.
 | `/account/delete` | `DeleteAccountView` | 22 Delete account | What gets deleted, password to confirm, **Delete forever** and **Keep my account** |
 | `/one-thing` | `OneThingView` | Most important | "One thing of today" plus earlier days; empty days offer "Add" |
 | `/tracker/:id` | `TrackerView` | Sleep / Steps / Mood / Anxiety / Crying calendar, Mood month, Sleep week; v2: Mood / Sleep / Steps month, Sleep / Steps year | One view for all five trackers with **Week**, **Month** and **Year** tabs (year grid, "2026 so far"). Opens on Month; tapping a logged day there shows its day card with **Edit day** |
-| `/checkin` | `CheckinView` | Check-in 1–6 | Six steps: Sleep → Steps → Mood → Anxiety → Crying → Most important, with Back / Next / Done |
+| `/checkin` | `CheckinView` | Check-in 1–6; v2: Check-in skip, sleep, steps | Six steps: Sleep → Steps → Mood → Anxiety → Crying → Most important, with Back / Next / Done. Top bar: ✕ "Close and finish later", progress (skipped steps dashed), Skip |
 | `/checkin?date=2026-10-04` | `CheckinView` | Edit a missed day | Same steps for a past day, opened by tapping an empty day; "Save" instead of "Next" |
-| `/done` | `DoneView` | Done | "You're done for today!" summary with confetti |
+| `/done` | `DoneView` | Done; v2: Done skipped | "You're done for today!" summary with confetti; skipped questions as dashed chips with "Add <tracker>" |
 
 **Bottom nav** (from the prototype): **Log now / Check in** · **Today** · **One thing**.
 

@@ -6,7 +6,7 @@ import oneThingIcon from '@/assets/icons/icon-one-thing.png'
 
 // Today's "one thing" at the top of Home; where it leads is passed in
 const props = defineProps<{
-  text?: string // today's one thing, if written
+  text?: string | null // today's one thing, if written (null: skipped)
   to: RouteLocationRaw
 }>()
 

@@ -2,7 +2,11 @@
 import CheckinQuestion from './CheckinQuestion.vue'
 import ChoiceTiles from '@/components/base/ChoiceTiles.vue'
 import { CRYING_CHOICES, TRACKERS } from '@/constants/trackers'
+import { SKIP_HINT } from '@/utils/checkin'
 import type { Crying } from '@/types/entry'
+
+// `skippable`: the daily check-in, which has Skip (not the one-day editor)
+defineProps<{ skippable?: boolean }>()
 
 // Check-in 5: no tears, a few, or a good cry
 const cry = defineModel<Crying | null>({ required: true })
@@ -11,7 +15,9 @@ const cry = defineModel<Crying | null>({ required: true })
 <template>
   <CheckinQuestion title="Did the clouds rain today?">
     <ChoiceTiles v-model="cry" legend="Crying" layout="list" :options="CRYING_CHOICES">
-      <p class="crying-step__cheer">{{ TRACKERS.crying.cheer }}</p>
+      <p class="crying-step__cheer">
+        {{ TRACKERS.crying.cheer }}<template v-if="skippable"> {{ SKIP_HINT }}</template>
+      </p>
     </ChoiceTiles>
   </CheckinQuestion>
 </template>

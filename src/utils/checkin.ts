@@ -1,13 +1,17 @@
-// The check-in's rules, from the prototype's draftFrom, commit, firstGap and nextOff
+// The check-in's rules, from the prototype's draftFrom, commit and nextOff,
+// plus skipping and resuming (v2)
 import { SLEEP_GOAL } from '@/constants/goals'
 import { TRACKER_ORDER, TRACKERS } from '@/constants/trackers'
 import type { CheckinDraft } from '@/types/checkin'
-import type { DayValues, Entry, TrackerId } from '@/types/entry'
+import type { DayAnswers, DayValues, Entry, TrackerId } from '@/types/entry'
 
 // Sleep, steps, mood, anxiety, crying, then the one thing worth celebrating
 export const CHECKIN_STEPS = 6
 export const LAST_STEP = CHECKIN_STEPS - 1
 export const MAX_ONE_THING = 140 // characters
+
+// Under the cheer line of the anxiety and crying questions, when they can be skipped (v2)
+export const SKIP_HINT = 'Not today? Skip it and add it later.'
 
 export const isLogged = (tracker: TrackerId, entry: Entry | undefined): boolean =>
   !!entry && TRACKERS[tracker].isLogged(entry)
@@ -23,10 +27,52 @@ export const hasAnswer = (step: number, entry: Entry | undefined): boolean => {
   return tracker ? isLogged(tracker, entry) : !!entry?.imp
 }
 
-// The check-in opens on the first tracker not logged yet, or at the start
-export const firstGap = (entry: Entry | undefined): number => {
-  const index = TRACKER_ORDER.findIndex((tracker) => !isLogged(tracker, entry))
+// The value that tells whether each question was reached, in check-in order
+const STEP_FIELDS: readonly (keyof DayValues)[] = ['hours', 'steps', 'mood', 'anx', 'cry', 'imp']
+
+// Where a question stands for a day (v2): answered, skipped (saved as null) or
+// still open (nothing saved yet). An empty one thing counts as answered.
+export type StepState = 'answered' | 'skipped' | 'open'
+
+export const stepState = (step: number, entry: Entry | undefined): StepState => {
+  const field = STEP_FIELDS[step]
+  const value = field ? entry?.[field] : undefined
+  return value === undefined ? 'open' : value === null ? 'skipped' : 'answered'
+}
+
+export const stepStates = (entry: Entry | undefined): StepState[] =>
+  Array.from({ length: CHECKIN_STEPS }, (_, step) => stepState(step, entry))
+
+// The check-in opens on the first question not answered or skipped yet, so a
+// half-finished one carries on where it stopped (on any device), or at the start
+export const firstOpen = (entry: Entry | undefined): number => {
+  const index = stepStates(entry).indexOf('open')
   return index < 0 ? 0 : index
+}
+
+// What Skip saves: the question's values as null
+export const skipValues = (step: number): DayAnswers => {
+  if (step === 0) return { hours: null, rested: null }
+  const field = STEP_FIELDS[step]
+  return field ? { [field]: null } : {}
+}
+
+// "Sleep", "Steps", … "One thing"
+export const stepName = (step: number): string => {
+  const tracker = TRACKER_ORDER[step]
+  return tracker ? TRACKERS[tracker].name : 'One thing'
+}
+
+// ["sleep", "steps", "mood"] → "sleep, steps and mood"
+export const listOf = (words: readonly string[]): string =>
+  words.length < 2
+    ? (words[0] ?? '')
+    : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`
+
+// The skipped questions as one sentence start: "Sleep and steps skipped."
+export const skippedNote = (steps: readonly number[]): string => {
+  const list = listOf(steps.map((step) => stepName(step).toLowerCase()))
+  return steps.length ? `${list.charAt(0).toUpperCase()}${list.slice(1)} skipped.` : ''
 }
 
 // The form starts from what's saved; sleep starts at the goal, rested at "Okay"
@@ -50,7 +96,7 @@ export const canContinue = (step: number, draft: CheckinDraft): boolean => {
 }
 
 // The values one step saves when moving on, so leaving halfway keeps what was answered
-export const stepValues = (step: number, draft: CheckinDraft): Partial<DayValues> => {
+export const stepValues = (step: number, draft: CheckinDraft): DayAnswers => {
   if (step === 0) return { hours: draft.hours, rested: draft.rested }
   if (step === 1) return { steps: Number.parseInt(draft.steps || '0', 10) || 0 }
   if (step === 2) return draft.mood ? { mood: draft.mood } : {}

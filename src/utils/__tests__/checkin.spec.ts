@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { canContinue, draftFrom, firstGap, hasAnswer, isComplete, stepValues } from '../checkin'
+import {
+  canContinue,
+  draftFrom,
+  firstOpen,
+  hasAnswer,
+  isComplete,
+  skippedNote,
+  skipValues,
+  stepState,
+  stepValues,
+} from '../checkin'
 import type { Entry } from '@/types/entry'
 
 const day = (values: Partial<Entry> = {}): Entry => ({
@@ -11,19 +21,46 @@ const day = (values: Partial<Entry> = {}): Entry => ({
 
 const full = day({ hours: 7.5, rested: 4, steps: 6400, mood: 'good', anx: 'mild', cry: 'none' })
 
-describe('firstGap', () => {
+describe('firstOpen', () => {
   it('starts at sleep on an empty day', () => {
-    expect(firstGap(undefined)).toBe(0)
-    expect(firstGap(day())).toBe(0)
+    expect(firstOpen(undefined)).toBe(0)
+    expect(firstOpen(day())).toBe(0)
   })
 
-  it('opens on the first tracker not logged yet', () => {
-    expect(firstGap(day({ hours: 8, rested: 3, steps: 4000 }))).toBe(2)
-    expect(firstGap(day({ hours: 8, rested: 3, steps: 0, mood: 'okay', anx: 'calm' }))).toBe(4)
+  it('opens on the first question not answered or skipped yet', () => {
+    expect(firstOpen(day({ hours: 8, rested: 3, steps: 4000 }))).toBe(2)
+    expect(firstOpen(day({ hours: 8, rested: 3, steps: null, mood: 'okay', anx: 'calm' }))).toBe(4)
+    expect(firstOpen(full)).toBe(5)
   })
 
-  it('starts at the beginning again when everything is logged', () => {
-    expect(firstGap(full)).toBe(0)
+  it('starts at the beginning again when every question was reached', () => {
+    expect(firstOpen(day({ ...full, imp: '' }))).toBe(0)
+  })
+})
+
+describe('stepState', () => {
+  it('tells answered, skipped and open apart', () => {
+    const entry = day({ hours: null, rested: null, steps: 0, imp: '' })
+    expect(stepState(0, entry)).toBe('skipped')
+    expect(stepState(1, entry)).toBe('answered')
+    expect(stepState(2, entry)).toBe('open')
+    expect(stepState(5, entry)).toBe('answered')
+  })
+})
+
+describe('skipValues', () => {
+  it('saves the question as null', () => {
+    expect(skipValues(0)).toEqual({ hours: null, rested: null })
+    expect(skipValues(1)).toEqual({ steps: null })
+    expect(skipValues(5)).toEqual({ imp: null })
+  })
+})
+
+describe('skippedNote', () => {
+  it('names the skipped questions in one sentence', () => {
+    expect(skippedNote([1])).toBe('Steps skipped.')
+    expect(skippedNote([0, 1, 5])).toBe('Sleep, steps and one thing skipped.')
+    expect(skippedNote([])).toBe('')
   })
 })
 

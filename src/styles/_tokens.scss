@@ -42,6 +42,7 @@ $color-face: rgba(255, 255, 255, 0.85); // round backing of the faces on mood ti
 $color-stepper-down: rgba(255, 175, 204, 0.494); // "500 fewer steps" button fill
 $color-stepper-down-ink: #4f2140; // its minus sign: 9.9:1 on the fill over white
 $color-stepper-up: #ffd7e6; // "500 more steps" button fill (ink on it: 9.3:1)
+$border-skipped: 2px dashed $color-accent; // a skipped question or day (v2): 5.0:1 on card, 4.2:1 on bg
 $color-tile-selected: rgba(182, 54, 118, 0.373); // bottom edge of a selected choice tile
 
 // Colours: the mascot, Pebble (design/prototype/Character.dc.html) and its scenes
