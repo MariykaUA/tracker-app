@@ -2,24 +2,24 @@
 import { computed } from 'vue'
 import CheckinQuestion from './CheckinQuestion.vue'
 import RangeSlider from '@/components/base/RangeSlider.vue'
-import { RESTED_LABELS } from '@/constants/trackers'
+import { REST_SAVED, RESTED_LABELS, restLevel } from '@/constants/trackers'
 import { formatHours } from '@/utils/format'
-import type { Rested } from '@/types/entry'
+import type { Rested, RestLevel } from '@/types/entry'
 
 // Check-in 1: hours slept and how rested
 const hours = defineModel<number>('hours', { required: true })
 const rested = defineModel<Rested>('rested', { required: true })
 
 const hoursText = computed(() => formatHours(hours.value))
-const restedWord = computed(() => RESTED_LABELS[rested.value - 1] ?? '')
-
-// The slider gives numbers; rested is always a whole step from 1 to 5
+// Three stops: Tired, Okay, Rested. A day saved before v2 (1–5) shows at its
+// level and keeps its stored value until the slider is moved.
 const restedLevel = computed({
-  get: () => rested.value,
+  get: (): RestLevel => restLevel(rested.value),
   set: (value: number) => {
-    rested.value = Math.max(1, Math.min(5, Math.round(value))) as Rested
+    rested.value = REST_SAVED[Math.max(1, Math.min(3, Math.round(value))) as RestLevel]
   },
 })
+const restedWord = computed(() => RESTED_LABELS[restedLevel.value - 1] ?? '')
 </script>
 
 <template>
@@ -44,9 +44,9 @@ const restedLevel = computed({
         v-model="restedLevel"
         label="How rested do you feel?"
         :min="1"
-        :max="5"
+        :max="3"
         :value-text="restedWord"
-        :ticks="[RESTED_LABELS[0], RESTED_LABELS[4]]"
+        :ticks="RESTED_LABELS"
       >
         <span class="sleep-step__rested">{{ restedWord }}</span>
       </RangeSlider>

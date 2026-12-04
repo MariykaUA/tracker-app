@@ -2,7 +2,9 @@ import type { Timestamp } from 'firebase/firestore'
 
 export type DateKey = string // "YYYY-MM-DD"
 
-export type Rested = 1 | 2 | 3 | 4 | 5 // Drained → Fully rested
+// As stored: 1–5 from before v2 (Drained → Fully rested), 2–4 since (Tired, Okay, Rested)
+export type Rested = 1 | 2 | 3 | 4 | 5
+export type RestLevel = 1 | 2 | 3 // Tired, Okay, Rested
 export type Mood = 'bad' | 'low' | 'okay' | 'good' | 'great'
 export type Anxiety = 'calm' | 'mild' | 'high'
 export type Crying = 'none' | 'some' | 'lots'

@@ -10,7 +10,7 @@ const props = withDefaults(
     max: number
     step?: number
     valueText: string // the value in words for screen readers ("7.5 hours")
-    ticks: readonly string[] // words under the track ("0 6 12", "Drained … Fully rested")
+    ticks: readonly string[] // words under the track ("0 6 12", "Tired Okay Rested")
     layout?: 'stacked' | 'inline' // label above the readout, or beside it
     insetTicks?: boolean // pull the outer ticks in under the thumb's centre
   }>(),

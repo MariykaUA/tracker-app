@@ -4,7 +4,7 @@
 import { STEP_GOAL } from './goals'
 import { formatHours, formatNumber } from '@/utils/format'
 import type { ChoiceOption } from '@/types/choice'
-import type { Anxiety, Crying, Entry, Mood, TrackerId } from '@/types/entry'
+import type { Anxiety, Crying, Entry, Mood, Rested, RestLevel, TrackerId } from '@/types/entry'
 
 export interface TrackerDef {
   name: string
@@ -29,7 +29,11 @@ export const TRACKER_ORDER: readonly TrackerId[] = ['sleep', 'steps', 'mood', 'a
 export const isTrackerId = (value: unknown): value is TrackerId =>
   TRACKER_ORDER.includes(value as TrackerId)
 
-export const RESTED_LABELS = ['Drained', 'Tired', 'Okay', 'Rested', 'Fully rested'] as const
+// Sleep and steps have three levels since v2. Rested is still stored 1–5
+// (old 1–2 read as Tired, 3 as Okay, 4–5 as Rested); new answers save 2, 3 or 4.
+export const RESTED_LABELS = ['Tired', 'Okay', 'Rested'] as const
+export const STEPS_LABELS = ['Light', 'Almost there', 'Goal met'] as const
+export const REST_SAVED: Record<RestLevel, Rested> = { 1: 2, 2: 3, 3: 4 }
 export const MOOD_LABELS = ['Very Bad', 'Not Good', 'Okay', 'Good', 'Great'] as const
 export const ANXIETY_LABELS = ['Calm', 'Mild', 'High'] as const
 export const CRYING_LABELS = ['No tears', 'A few tears', 'A good cry'] as const
@@ -38,11 +42,18 @@ export const MOOD_LEVEL: Record<Mood, number> = { bad: 1, low: 2, okay: 3, good:
 export const ANXIETY_LEVEL: Record<Anxiety, number> = { calm: 1, mild: 2, high: 3 }
 export const CRYING_LEVEL: Record<Crying, number> = { none: 1, some: 2, lots: 3 }
 
-const restedLevel = (entry: Entry): number => Math.max(1, Math.min(5, entry.rested ?? 3))
+// A stored rested value (old 1–5 or new 2–4) as its level: 1 Tired, 2 Okay, 3 Rested
+export const restLevel = (rested: number | null | undefined): RestLevel => {
+  const value = rested ?? 3
+  return value <= 2 ? 1 : value >= 4 ? 3 : 2
+}
 
+const restedLevel = (entry: Entry): number => restLevel(entry.rested)
+
+// Goal met from 15,000, almost there from half of it (7,500), light below that
 const stepsLevel = (entry: Entry): number => {
-  const share = (entry.steps ?? 0) / STEP_GOAL
-  return share >= 1 ? 5 : share >= 0.8 ? 4 : share >= 0.6 ? 3 : share >= 0.4 ? 2 : 1
+  const steps = entry.steps ?? 0
+  return steps >= STEP_GOAL ? 3 : steps >= STEP_GOAL / 2 ? 2 : 1
 }
 
 export const TRACKERS: Record<TrackerId, TrackerDef> = {
@@ -51,11 +62,11 @@ export const TRACKERS: Record<TrackerId, TrackerDef> = {
     step: 0,
     disc: '#1f2833',
     tint: '#45a29e',
-    colors: ['#0b0c10', '#1f2833', '#c5c6c7', '#45a29e', '#66fcf1'],
-    ink: ['#ffffff', '#ffffff', '#3f2d5c', '#2b1d42', '#3f2d5c'],
+    colors: ['#1f2833', '#c5c6c7', '#45a29e'],
+    ink: ['#ffffff', '#3f2d5c', '#2b1d42'],
     labels: RESTED_LABELS,
-    legend: [5, 4, 3, 2, 1],
-    hint: 'Colour shows how rested you felt: cyan and teal for rested, navy and black for tired.',
+    legend: [3, 2, 1],
+    hint: 'Colour shows how rested you felt: teal for rested, grey for okay, navy for tired.',
     weekTitle: 'Hours slept',
     cheer: 'Rest is part of the work.',
     isLogged: (entry) => entry.hours != null,
@@ -68,10 +79,10 @@ export const TRACKERS: Record<TrackerId, TrackerDef> = {
     step: 1,
     disc: '#fdeaf2',
     tint: '#f7c7db',
-    colors: ['#d7c0d0', '#f7c7db', '#f79ad3', '#c86fc9', '#8e518d'],
-    ink: ['#3f2d5c', '#3f2d5c', '#3f2d5c', '#2b1d42', '#ffffff'],
-    labels: ['Rest day', 'Light', 'Steady', 'Almost there', 'Goal met'],
-    legend: [5, 4, 3, 2, 1],
+    colors: ['#f7c7db', '#c86fc9', '#8e518d'],
+    ink: ['#3f2d5c', '#2b1d42', '#ffffff'],
+    labels: STEPS_LABELS,
+    legend: [3, 2, 1],
     hint: 'Deeper colour means closer to your goal.',
     weekTitle: 'Steps walked',
     cheer: 'Every step counts.',
