@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId, useTemplateRef } from 'vue'
+import FormError from './FormError.vue'
 
 // A labelled text field (the prototype's tj-field) with an optional error and
 // hint under it. The error comes first, marks the field invalid and is
@@ -68,13 +69,7 @@ defineExpose({ focus })
         </svg>
       </button>
     </div>
-    <p v-if="error" :id="errorId" role="alert" class="base-field__error">
-      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 7.5v5.5M12 16.5v.01" />
-      </svg>
-      <span>{{ error }}</span>
-    </p>
+    <FormError v-if="error" :id="errorId">{{ error }}</FormError>
     <p v-if="hint" :id="hintId" class="base-field__hint">{{ hint }}</p>
   </div>
 </template>
@@ -154,24 +149,5 @@ defineExpose({ focus })
 .base-field__hint {
   color: $color-ink-soft;
   @include type('small');
-}
-
-.base-field__error {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  color: $color-error;
-  @include type('small');
-  font-weight: 800;
-
-  svg {
-    flex: none;
-    margin-top: 1px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
 }
 </style>
