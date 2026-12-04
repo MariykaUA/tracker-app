@@ -183,7 +183,7 @@ onMounted(async () => {
         :entry="selectedEntry"
       />
       <WeekBars
-        v-else
+        v-if="view === 'week'"
         :tracker-id="trackerId"
         :days="entries.weekEntries"
         :today-key="entries.todayKey"
