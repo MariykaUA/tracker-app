@@ -31,6 +31,25 @@ describe('dayCell', () => {
     })
   })
 
+  it('reads old five-level rested values as three levels', () => {
+    const color = (rested: Entry['rested']) =>
+      dayCell('sleep', TODAY, day(TODAY, { hours: 7, rested }), TODAY, shortDate).color
+    expect([color(1), color(2)]).toEqual(['#1f2833', '#1f2833'])
+    expect(color(3)).toBe('#c5c6c7')
+    expect([color(4), color(5)]).toEqual(['#45a29e', '#45a29e'])
+    expect(dayCell('sleep', TODAY, day(TODAY, { hours: 9, rested: 5 }), TODAY, shortDate).label).toBe(
+      '8 October: 9 hours, felt rested',
+    )
+  })
+
+  it('levels steps from the count: light, almost there, goal met', () => {
+    const cell = (steps: number) => dayCell('steps', TODAY, day(TODAY, { steps }), TODAY, shortDate)
+    expect(cell(7499).color).toBe('#f7c7db')
+    expect(cell(7500).color).toBe('#c86fc9')
+    expect(cell(14999).color).toBe('#c86fc9')
+    expect(cell(15000)).toMatchObject({ color: '#8e518d', ink: '#ffffff' })
+  })
+
   it('names an empty past day and a day still to come', () => {
     expect(dayCell('mood', '2026-10-04', undefined, TODAY, longDate)).toMatchObject({
       state: 'empty',
