@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import type { RangeView } from '@/types/calendar'
 
-// Calendar · Month · Week. Toggle buttons rather than tabs, as in the
+// Week · Month · Year (v2: the calendar became "Year"). Toggle buttons rather than tabs, as in the
 // prototype: the pressed one is the view on screen.
 const view = defineModel<RangeView>({ required: true })
 
 const VIEWS: { value: RangeView; label: string }[] = [
-  { value: 'year', label: 'Calendar' },
-  { value: 'month', label: 'Month' },
   { value: 'week', label: 'Week' },
+  { value: 'month', label: 'Month' },
+  { value: 'year', label: 'Year' },
 ]
 </script>
 
