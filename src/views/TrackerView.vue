@@ -17,10 +17,10 @@ import { summarize } from '@/utils/stats'
 import type { RangeView } from '@/types/calendar'
 import type { DateKey, TrackerId, WeekDay } from '@/types/entry'
 
-// One view for all five trackers: Calendar (the year), Month and Week
+// One view for all five trackers: Week, Month and Year
 const props = defineProps<{ trackerId: TrackerId }>()
 
-const VIEWS: readonly RangeView[] = ['year', 'month', 'week']
+const VIEWS: readonly RangeView[] = ['week', 'month', 'year']
 
 const entries = useEntriesStore()
 const route = useRoute()
@@ -36,10 +36,11 @@ const lastMonth = isThisYear.value ? thisMonth.value : 12
 
 // The chosen view and month are kept in the address (?view=month&month=9), so
 // coming back from the one-day editor returns to the same place, as in the
-// prototype. The month view opens on this month, or December of an earlier year.
+// prototype. A tracker opens on the month view (v2), on this month, or December
+// of an earlier year.
 const queryMonth = Number(route.query.month)
 const view = ref<RangeView>(
-  VIEWS.find((option) => option === route.query.view) ?? 'year',
+  VIEWS.find((option) => option === route.query.view) ?? 'month',
 )
 const month = ref(
   Number.isInteger(queryMonth) && queryMonth >= 1 && queryMonth <= lastMonth
