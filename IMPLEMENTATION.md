@@ -664,12 +664,14 @@ Login is a **username and password** (artboards 18 Sign in and 19 Create an acco
 
   The store then sets the user to `null` (the entries store resets itself), and the view goes to `/sign-in` and announces "Your account was deleted." through the live region. Copy in `DELETE_ACCOUNT_MESSAGES` (`constants/auth.ts`): "Type your password to confirm.", "That password isn't right.", "Couldn't connect. Nothing was deleted."
 - **`loadName(uid)`:** the name shown on Home.
-- **Errors:** known Firebase errors become an `AuthError` with a code; the screens show the copy from `AUTH_ERROR_MESSAGES` as text under the field (`aria-invalid`, `aria-describedby`), or under the fields with `role="alert"` when it's not one field's fault (offline).
+- **Errors:** known Firebase errors become an `AuthError` with a code; the screens show the copy from `AUTH_ERROR_MESSAGES` under the field with an icon (`FormError`, `role="alert"`): the field gets a 2px `#c23a7e` border, `aria-invalid` and `aria-describedby` (error, then hint), and the message is `#8b2635` (v2 design). When it's not one field's fault (offline) the same message sits under the fields.
 
 | Code | Message |
 |---|---|
+| `no-username` | Enter your username |
+| `no-password` | Enter your password |
 | `username-taken` | That username is taken. Try another one. |
-| `wrong-login` | Wrong username or password. |
+| `wrong-login` | That username and password don't match. Check both and try again. |
 | `bad-username` | Use 3–20 letters or numbers. |
 | `short-password` | Use at least 6 characters. |
 | `offline` | Couldn't connect. Check your internet and try again. |

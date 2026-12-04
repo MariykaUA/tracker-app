@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, useId, useTemplateRef } from 'vue'
+import FormError from './FormError.vue'
 
-// A labelled text field (the prototype's tj-field) with an optional hint and
-// error under it. An error replaces the hint and marks the field invalid.
-// `password` adds the show/hide button.
+// A labelled text field (the prototype's tj-field) with an optional error and
+// hint under it. The error comes first, marks the field invalid and is
+// announced as it appears; the hint stays. `password` adds the show/hide
+// button; a name field capitalizes words, everything else nothing.
 const props = withDefaults(
   defineProps<{
     label: string
@@ -11,8 +13,9 @@ const props = withDefaults(
     hint?: string
     error?: string
     password?: boolean
+    autocapitalize?: 'none' | 'words'
   }>(),
-  { hint: undefined, error: undefined, password: false },
+  { hint: undefined, error: undefined, password: false, autocapitalize: 'none' },
 )
 
 const model = defineModel<string>({ required: true })
@@ -20,8 +23,12 @@ const id = useId()
 const input = useTemplateRef<HTMLInputElement>('input')
 const isShown = ref(false)
 
-const noteId = `${id}-note`
-const note = computed(() => props.error ?? props.hint)
+const errorId = `${id}-error`
+const hintId = `${id}-hint`
+// Read in the order they're shown: error, then hint
+const describedBy = computed(
+  () => [props.error && errorId, props.hint && hintId].filter(Boolean).join(' ') || undefined,
+)
 
 // The view moves focus here when this field has an error
 function focus(): void {
@@ -43,10 +50,10 @@ defineExpose({ focus })
         :class="{ 'base-field__input--password': password }"
         :type="password && !isShown ? 'password' : 'text'"
         :autocomplete="autocomplete"
-        autocapitalize="none"
+        :autocapitalize="autocapitalize"
         spellcheck="false"
         :aria-invalid="error ? 'true' : undefined"
-        :aria-describedby="note ? noteId : undefined"
+        :aria-describedby="describedBy"
       />
       <button
         v-if="password"
@@ -62,14 +69,8 @@ defineExpose({ focus })
         </svg>
       </button>
     </div>
-    <p
-      v-if="note"
-      :id="noteId"
-      class="base-field__note"
-      :class="{ 'base-field__note--error': error }"
-    >
-      {{ note }}
-    </p>
+    <FormError v-if="error" :id="errorId">{{ error }}</FormError>
+    <p v-if="hint" :id="hintId" class="base-field__hint">{{ hint }}</p>
   </div>
 </template>
 
@@ -102,6 +103,11 @@ defineExpose({ focus })
   @include type('button');
   font-weight: 700;
   line-height: 1.5rem;
+
+  // Thicker, in the error colour
+  &[aria-invalid='true'] {
+    border: $border-error;
+  }
 }
 
 // Room for the show/hide button
@@ -140,13 +146,8 @@ defineExpose({ focus })
   }
 }
 
-.base-field__note {
+.base-field__hint {
   color: $color-ink-soft;
   @include type('small');
-}
-
-// Darker than the hint, so it reads as more than a hint (no error colour in the prototype)
-.base-field__note--error {
-  color: $color-ink;
 }
 </style>

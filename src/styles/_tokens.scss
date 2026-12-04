@@ -28,6 +28,10 @@ $color-nav-icon: #ffc8dd; // fill of the active bottom nav icon (outlined in ink
 $color-danger: #8b2635; // "Delete account" text on white: 8.6:1; white on the "Delete forever" fill: 8.6:1
 $color-danger-edge: #231c07; // "Delete forever" 3D bottom edge
 
+// Colours: form errors (v2 sign-in and create account)
+$color-error: #8b2635; // error message text: 8.6:1 on card
+$color-error-border: #c23a7e; // invalid field border: 5.0:1 on card (3:1 needed)
+
 // Colours: highlight card ("one thing" on Home, Done summary)
 $color-peach: #ffd6bc; // fill (ink on it: 9.0:1, ink-soft 6.0:1)
 $color-peach-border: #f7c3a1;
@@ -253,6 +257,7 @@ $radius-pill: 999px;
 
 // Borders
 $border-card: 1.5px solid $color-border;
+$border-error: 2px solid $color-error-border; // invalid text field
 
 // Shadows
 $shadow-card:

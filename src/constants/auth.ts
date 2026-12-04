@@ -18,8 +18,10 @@ export const DELETE_ACCOUNT_MESSAGES = {
 
 // Shown as text under the field the error belongs to
 export const AUTH_ERROR_MESSAGES: Record<AuthErrorCode, string> = {
+  'no-username': 'Enter your username',
+  'no-password': 'Enter your password',
   'username-taken': 'That username is taken. Try another one.',
-  'wrong-login': 'Wrong username or password.',
+  'wrong-login': "That username and password don't match. Check both and try again.",
   'bad-username': 'Use 3–20 letters or numbers.',
   'short-password': 'Use at least 6 characters.',
   offline: "Couldn't connect. Check your internet and try again.",

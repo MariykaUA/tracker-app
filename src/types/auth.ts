@@ -1,5 +1,7 @@
 // What went wrong when signing in or creating an account (messages in constants/auth.ts)
 export type AuthErrorCode =
+  | 'no-username'
+  | 'no-password'
   | 'username-taken'
   | 'wrong-login'
   | 'bad-username'

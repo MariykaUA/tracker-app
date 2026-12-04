@@ -3,6 +3,7 @@ import { nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AuthScreen from '@/components/auth/AuthScreen.vue'
 import BaseField from '@/components/base/BaseField.vue'
+import FormError from '@/components/base/FormError.vue'
 import { AUTH_ERROR_MESSAGES } from '@/constants/auth'
 import { AuthError } from '@/services/auth.service'
 import { useAuthStore } from '@/stores/auth.store'
@@ -28,12 +29,16 @@ watch(password, () => (passwordError.value = undefined))
 async function submit(): Promise<void> {
   if (busy.value) return
   formError.value = undefined
-  usernameError.value = isValidUsername(username.value)
-    ? undefined
-    : AUTH_ERROR_MESSAGES['bad-username']
-  passwordError.value = isValidPassword(password.value)
-    ? undefined
-    : AUTH_ERROR_MESSAGES['short-password']
+  usernameError.value = !username.value.trim()
+    ? AUTH_ERROR_MESSAGES['no-username']
+    : isValidUsername(username.value)
+      ? undefined
+      : AUTH_ERROR_MESSAGES['bad-username']
+  passwordError.value = !password.value
+    ? AUTH_ERROR_MESSAGES['no-password']
+    : isValidPassword(password.value)
+      ? undefined
+      : AUTH_ERROR_MESSAGES['short-password']
 
   // Focus on the first wrong field reads out its error
   await nextTick()
@@ -89,13 +94,6 @@ async function submit(): Promise<void> {
       password
       :error="passwordError"
     />
-    <p v-if="formError" role="alert" class="sign-in__error">{{ formError }}</p>
+    <FormError v-if="formError">{{ formError }}</FormError>
   </AuthScreen>
 </template>
-
-<style scoped lang="scss">
-.sign-in__error {
-  color: $color-ink;
-  @include type('small');
-}
-</style>
