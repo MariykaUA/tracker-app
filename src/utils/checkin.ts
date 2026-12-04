@@ -16,10 +16,6 @@ export const SKIP_HINT = 'Not today? Skip it and add it later.'
 export const isLogged = (tracker: TrackerId, entry: Entry | undefined): boolean =>
   !!entry && TRACKERS[tracker].isLogged(entry)
 
-// All five trackers logged (the one thing is optional)
-export const isComplete = (entry: Entry | undefined): boolean =>
-  TRACKER_ORDER.every((tracker) => isLogged(tracker, entry))
-
 // Whether a day already has an answer for one question (the one-day editor says
 // "Editing a saved day" then, and "Nothing here yet" otherwise)
 export const hasAnswer = (step: number, entry: Entry | undefined): boolean => {

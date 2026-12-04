@@ -4,7 +4,6 @@ import {
   draftFrom,
   firstOpen,
   hasAnswer,
-  isComplete,
   skippedNote,
   skipValues,
   stepState,
@@ -61,14 +60,6 @@ describe('skippedNote', () => {
     expect(skippedNote([1])).toBe('Steps skipped.')
     expect(skippedNote([0, 1, 5])).toBe('Sleep, steps and one thing skipped.')
     expect(skippedNote([])).toBe('')
-  })
-})
-
-describe('isComplete', () => {
-  it('needs all five trackers, not the one thing', () => {
-    expect(isComplete(full)).toBe(true)
-    expect(isComplete(day({ ...full, cry: undefined }))).toBe(false)
-    expect(isComplete(undefined)).toBe(false)
   })
 })
 

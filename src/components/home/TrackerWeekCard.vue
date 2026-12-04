@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { TRACKER_ICONS } from '@/constants/icons'
 import { TRACKERS } from '@/constants/trackers'
-import { isLogged } from '@/utils/checkin'
+import { isLogged, stepState } from '@/utils/checkin'
 import { summaryValue } from '@/utils/stats'
 import type { DateKey, TrackerId, WeekDay } from '@/types/entry'
 
@@ -13,6 +13,7 @@ interface Dot {
   color: string | undefined // the level's colour when logged
   isToday: boolean
   isFuture: boolean
+  isSkipped: boolean // skipped in that day's check-in (v2)
 }
 
 // One tracker on Home: its name, this week's summary and a dot per day, Monday first.
@@ -43,6 +44,7 @@ const dots = computed<Dot[]>(() =>
         : undefined,
     isToday: date === props.todayKey,
     isFuture: date > props.todayKey,
+    isSkipped: stepState(tracker.value.step, entry) === 'skipped',
   })),
 )
 </script>
@@ -67,6 +69,7 @@ const dots = computed<Dot[]>(() =>
           :class="{
             'tracker-week-card__dot--logged': dot.color,
             'tracker-week-card__dot--future': dot.isFuture,
+            'tracker-week-card__dot--skipped': dot.isSkipped,
           }"
           :style="dot.color ? { backgroundColor: dot.color } : undefined"
         ></span>
@@ -169,6 +172,11 @@ const dots = computed<Dot[]>(() =>
 
 .tracker-week-card__dot--future {
   opacity: 0.45;
+}
+
+// Skipped that day: dashed pink instead of the empty outline (v2)
+.tracker-week-card__dot--skipped {
+  border: $border-skipped;
 }
 
 .tracker-week-card__letter {
