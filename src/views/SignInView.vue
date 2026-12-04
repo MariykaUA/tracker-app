@@ -28,12 +28,16 @@ watch(password, () => (passwordError.value = undefined))
 async function submit(): Promise<void> {
   if (busy.value) return
   formError.value = undefined
-  usernameError.value = isValidUsername(username.value)
-    ? undefined
-    : AUTH_ERROR_MESSAGES['bad-username']
-  passwordError.value = isValidPassword(password.value)
-    ? undefined
-    : AUTH_ERROR_MESSAGES['short-password']
+  usernameError.value = !username.value.trim()
+    ? AUTH_ERROR_MESSAGES['no-username']
+    : isValidUsername(username.value)
+      ? undefined
+      : AUTH_ERROR_MESSAGES['bad-username']
+  passwordError.value = !password.value
+    ? AUTH_ERROR_MESSAGES['no-password']
+    : isValidPassword(password.value)
+      ? undefined
+      : AUTH_ERROR_MESSAGES['short-password']
 
   // Focus on the first wrong field reads out its error
   await nextTick()
