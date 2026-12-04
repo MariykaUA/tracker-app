@@ -13,6 +13,9 @@ const average = (values: number[]): number =>
 
 const countOf = (count: number, total: number): string => `${count} of ${total}`
 
+// 1 → "1 day", 3 → "3 days"
+const daysOf = (count: number): string => (count === 1 ? '1 day' : `${count} days`)
+
 // A span of days (a week, the days of a month so far) summed up for one tracker.
 // Days without a value for the tracker are left out; a span with none says "Not yet".
 export function summarize(tracker: TrackerId, entries: (Entry | undefined)[]): TrackerSummary {
@@ -26,10 +29,10 @@ export function summarize(tracker: TrackerId, entries: (Entry | undefined)[]): T
     const hours = none ? NOT_YET : `${average(days.map((day) => day.hours ?? 0)).toFixed(1)} h`
     return {
       value: hours,
-      stat1: 'Average slept',
-      stat1Value: hours,
-      stat2: 'Felt on average',
-      stat2Value: typical,
+      stat1: 'Typical night',
+      stat1Value: typical,
+      stat2: 'Average sleep',
+      stat2Value: hours,
       weekNote: `Goal ${formatHours(SLEEP_GOAL)} h`,
     }
   }
@@ -39,10 +42,10 @@ export function summarize(tracker: TrackerId, entries: (Entry | undefined)[]): T
     const goalDays = days.filter((day) => (day.steps ?? 0) >= STEP_GOAL).length
     return {
       value: steps,
-      stat1: 'Daily average',
-      stat1Value: steps,
-      stat2: 'Goal days',
-      stat2Value: none ? NOT_YET : countOf(goalDays, days.length),
+      stat1: 'Goal met',
+      stat1Value: none ? NOT_YET : daysOf(goalDays),
+      stat2: 'Average',
+      stat2Value: steps,
       weekNote: `Goal ${formatNumber(STEP_GOAL)}`,
     }
   }
@@ -73,7 +76,7 @@ export function summarize(tracker: TrackerId, entries: (Entry | undefined)[]): T
   }
 
   const tears = days.filter((day) => day.cry !== 'none').length
-  const tearsValue = tears === 0 ? 'No tears' : tears === 1 ? '1 day' : `${tears} days`
+  const tearsValue = tears === 0 ? 'No tears' : daysOf(tears)
   return {
     value: none ? NOT_YET : tearsValue,
     stat1: 'Days with tears',

@@ -44,18 +44,27 @@ describe('summaryValue', () => {
 })
 
 describe('summarize', () => {
-  it('gives sleep the week view stats of the Sleep week artboard', () => {
+  it('gives sleep the stats of the v2 Sleep month design', () => {
     expect(summarize('sleep', week)).toMatchObject({
-      stat1: 'Average slept',
-      stat1Value: '7.2 h',
-      stat2: 'Felt on average',
-      stat2Value: 'Okay',
+      stat1: 'Typical night',
+      stat1Value: 'Okay',
+      stat2: 'Average sleep',
+      stat2Value: '7.2 h',
       weekNote: 'Goal 8 h',
     })
   })
 
-  it('counts goal days, calm days and days with tears out of the days logged', () => {
-    expect(summarize('steps', week).stat2Value).toBe('0 of 3')
+  it('counts the days the step goal was met', () => {
+    expect(summarize('steps', week)).toMatchObject({
+      stat1: 'Goal met',
+      stat1Value: '0 days',
+      stat2: 'Average',
+      stat2Value: '8,767',
+    })
+    expect(summarize('steps', [day('2026-10-01', { steps: 15000 })]).stat1Value).toBe('1 day')
+  })
+
+  it('counts calm days and days with tears out of the days logged', () => {
     expect(summarize('anxiety', week).stat2Value).toBe('1 of 3')
     expect(summarize('crying', week).stat1Value).toBe('1 of 3')
   })
