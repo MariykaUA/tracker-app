@@ -39,15 +39,28 @@ const router = useRouter()
 const isLoading = ref(true)
 
 const tracker = computed(() => TRACKERS[props.trackerId])
-const year = computed(() => entries.selectedYear)
+// The year on screen. The month view's ‹ › can step into last year; the Year
+// tab then shows that year too.
+const year = computed({
+  get: () => entries.selectedYear,
+  set: (value: number) => {
+    entries.setYear(value).catch((error: unknown) => console.error(error))
+  },
+})
 const isThisYear = computed(() => year.value === yearOf(entries.todayKey))
 const thisMonth = computed(() => monthOf(entries.todayKey))
+
+// The chosen view, year, month and day are kept in the address
+// (?view=month&year=2026&month=9&day=…), so coming back from the one-day editor
+// returns to the same place, as in the prototype. A tracker opens on the month
+// view (v2), on this month, or December of an earlier year.
+const queryYear = Number(route.query.year)
+year.value =
+  Number.isInteger(queryYear) && queryYear >= entries.firstYear && queryYear < entries.todayYear
+    ? queryYear
+    : entries.todayYear
 const lastMonth = isThisYear.value ? thisMonth.value : 12
 
-// The chosen view, month and day are kept in the address (?view=month&month=9&day=…), so
-// coming back from the one-day editor returns to the same place, as in the
-// prototype. A tracker opens on the month view (v2), on this month, or December
-// of an earlier year.
 const queryMonth = Number(route.query.month)
 const view = ref<RangeView>(VIEWS.find((option) => option === route.query.view) ?? 'month')
 const month = ref(
@@ -68,18 +81,20 @@ const selectedEntry = computed(() => {
   return entry && isLogged(props.trackerId, entry) ? entry : undefined
 })
 
-// Another month or view starts without a picked day
-watch([view, month], () => (selectedDay.value = null))
+// Another month, year or view starts without a picked day
+watch([view, year, month], () => (selectedDay.value = null))
 
-watch([view, month, selectedDay], () => {
+watch([view, year, month, selectedDay], () => {
+  const shownYear = isThisYear.value ? {} : { year: year.value }
   const query =
     view.value === 'month'
       ? {
           view: view.value,
+          ...shownYear,
           month: month.value,
           ...(selectedDay.value && { day: selectedDay.value }),
         }
-      : { view: view.value }
+      : { view: view.value, ...shownYear }
   void router.replace({ query })
 })
 
@@ -168,10 +183,11 @@ onMounted(async () => {
     <div v-else class="tracker__range">
       <MonthCalendar
         v-if="view === 'month'"
+        v-model:year="year"
         v-model:month="month"
         v-model:selected="selectedDay"
         :tracker-id="trackerId"
-        :year="year"
+        :first-year="entries.firstYear"
         :entries="entries.entries"
         :today-key="entries.todayKey"
         @pick="openDay"

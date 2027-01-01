@@ -9,32 +9,36 @@ import { dayCell, monthGrid, type DayCell } from '@/utils/calendar'
 import { dayOf, longDate, monthName, monthOf, yearOf } from '@/utils/date'
 import type { DateKey, EntriesByDate, TrackerId } from '@/types/entry'
 
-// One month of one tracker, Monday first. Earlier months of the year can be
-// browsed; months still to come can't, as in the prototype. Tapping a logged
-// day selects it (v2: the view shows its day card); tapping an empty day opens
-// it in the one-day editor, as its label says.
+// One month of one tracker, Monday first. Earlier months can be browsed, back
+// through January into December of the year before (down to firstYear);
+// months still to come can't, as in the prototype. Tapping a logged day
+// selects it (v2: the view shows its day card); tapping an empty day opens it
+// in the one-day editor, as its label says.
 const props = defineProps<{
   trackerId: TrackerId
-  year: number
   entries: EntriesByDate
   todayKey: DateKey
+  firstYear: number
 }>()
 
 const emit = defineEmits<{ pick: [date: DateKey] }>()
 
+const year = defineModel<number>('year', { required: true })
 const month = defineModel<number>('month', { required: true })
 const selected = defineModel<DateKey | null>('selected', { default: null })
 
 const WEEKDAY_LETTERS = 'MTWTFSS'.split('')
 
 const name = computed(() => TRACKERS[props.trackerId].name)
-const title = computed(() => `${monthName(month.value)} ${props.year}`)
-const lastMonth = computed(() =>
-  yearOf(props.todayKey) === props.year ? monthOf(props.todayKey) : 12,
-)
+const title = computed(() => `${monthName(month.value)} ${year.value}`)
+
+// Months counted from year 0, so stepping over New Year is one step
+const shown = computed(() => year.value * 12 + month.value - 1)
+const first = computed(() => props.firstYear * 12)
+const last = computed(() => yearOf(props.todayKey) * 12 + monthOf(props.todayKey) - 1)
 
 const cells = computed<(DayCell | null)[]>(() =>
-  monthGrid(props.year, month.value).map((date) =>
+  monthGrid(year.value, month.value).map((date) =>
     date ? dayCell(props.trackerId, date, props.entries[date], props.todayKey, longDate) : null,
   ),
 )
@@ -42,7 +46,9 @@ const cells = computed<(DayCell | null)[]>(() =>
 // The ‹ › arrows, with the prototype's tap of vibration
 function moveMonth(delta: number): void {
   buzz(TAP)
-  month.value = Math.min(lastMonth.value, Math.max(1, month.value + delta))
+  const target = Math.min(last.value, Math.max(first.value, shown.value + delta))
+  year.value = Math.floor(target / 12)
+  month.value = (target % 12) + 1
 }
 
 function tap(cell: DayCell): void {
@@ -58,8 +64,8 @@ function tap(cell: DayCell): void {
       :title="title"
       previous-label="Previous month"
       next-label="Next month"
-      :previous-disabled="month <= 1"
-      :next-disabled="month >= lastMonth"
+      :previous-disabled="shown <= first"
+      :next-disabled="shown >= last"
       @previous="moveMonth(-1)"
       @next="moveMonth(1)"
     />
