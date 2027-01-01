@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import GlassCard from '@/components/base/GlassCard.vue'
+import PeriodSwitcher from './PeriodSwitcher.vue'
 import { TRACKERS } from '@/constants/trackers'
 import {
   CHART,
@@ -12,10 +13,10 @@ import {
   weekScale,
 } from '@/utils/calendar'
 import { isLogged } from '@/utils/checkin'
-import { longDate } from '@/utils/date'
+import { dateRange, longDate, yearOf } from '@/utils/date'
 import type { DateKey, TrackerId, WeekDay } from '@/types/entry'
 
-// This week as a chart: bars for sleep and steps (with the goal line), level dots
+// One week as a chart, with ‹ › to move between weeks: bars for sleep and steps (with the goal line), level dots
 // joined by a dotted line for mood, anxiety and crying. Every value is also text:
 // over the bars, and in each day's label. Tapping a day opens it in the one-day editor.
 const props = defineProps<{
@@ -23,16 +24,30 @@ const props = defineProps<{
   days: WeekDay[] // Monday to Sunday
   todayKey: DateKey
   note: string // "Goal 8 h", "Higher is brighter"
+  previousDisabled: boolean
+  nextDisabled: boolean // true on this week
 }>()
 
-defineEmits<{ pick: [date: DateKey] }>()
+defineEmits<{ pick: [date: DateKey]; previous: []; next: [] }>()
 
 // The prototype draws the chart 315px wide; it shrinks on narrower screens
 const WIDTH = 315
 const COLUMN = WIDTH / 7
 const LETTERS = 'MTWTFSS'
 
-const title = computed(() => TRACKERS[props.trackerId].weekTitle)
+// An earlier week isn't "this week"
+const title = computed(() => {
+  const { weekTitle } = TRACKERS[props.trackerId]
+  return props.nextDisabled ? weekTitle : weekTitle.replace(' this week', '')
+})
+
+// "5 to 11 October", with the year once it isn't this one
+const range = computed(() => {
+  const first = props.days[0]?.date ?? ''
+  const last = props.days[6]?.date ?? ''
+  const text = dateRange(first, last)
+  return yearOf(last) === yearOf(props.todayKey) ? text : `${text} ${yearOf(last)}`
+})
 const isBars = computed(() => isBarTracker(props.trackerId))
 const scale = computed(() =>
   weekScale(
@@ -69,6 +84,16 @@ const goal = computed(() => (isBars.value ? goalBottom(props.trackerId, scale.va
 
 <template>
   <GlassCard :aria-label="title">
+    <PeriodSwitcher
+      :title="range"
+      previous-label="Previous week"
+      next-label="Next week"
+      :previous-disabled="previousDisabled"
+      :next-disabled="nextDisabled"
+      @previous="$emit('previous')"
+      @next="$emit('next')"
+    />
+
     <div class="week-bars__head">
       <h2 class="week-bars__title">{{ title }}</h2>
       <p class="week-bars__note">{{ note }}</p>
