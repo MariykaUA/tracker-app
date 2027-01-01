@@ -29,6 +29,9 @@ export const useEntriesStore = defineStore('entries', () => {
   const isLoading = computed(() => pending.value > 0)
 
   const todayYear = computed(() => yearOf(todayKey.value))
+  // How far back the calendars and the one-day editor reach: the earliest year
+  // with entries, and at least last year, so the days before New Year stay open
+  const firstYear = computed(() => Math.min(todayYear.value - 1, ...years.value))
   const entries = computed<EntriesByDate>(() => entriesByYear.value[selectedYear.value] ?? {})
   const todayEntry = computed<Entry | undefined>(
     () => entriesByYear.value[todayYear.value]?.[todayKey.value],
@@ -175,6 +178,8 @@ export const useEntriesStore = defineStore('entries', () => {
   return {
     todayKey,
     selectedYear,
+    todayYear,
+    firstYear,
     years,
     entriesByYear,
     isLoading,
