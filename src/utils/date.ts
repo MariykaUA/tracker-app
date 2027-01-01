@@ -57,6 +57,14 @@ export const dateRange = (first: DateKey, last: DateKey): string =>
     ? `${dayOf(first)} to ${shortDate(last)}`
     : `${shortDate(first)} to ${shortDate(last)}`
 
+// The same, short enough to sit between arrows: "5 – 11 Oct", "28 Dec – 3 Jan"
+export const shortRange = (first: DateKey, last: DateKey): string => {
+  const end = `${dayOf(last)} ${monthName(monthOf(last)).slice(0, 3)}`
+  return monthOf(first) === monthOf(last)
+    ? `${dayOf(first)} – ${end}`
+    : `${dayOf(first)} ${monthName(monthOf(first)).slice(0, 3)} – ${end}`
+}
+
 // "2026-10-08" → "Thursday 8 October", as the prototype writes dates
 export const longDate = (dateKey: DateKey): string => {
   const year = yearOf(dateKey)
