@@ -13,7 +13,7 @@ import {
   weekScale,
 } from '@/utils/calendar'
 import { isLogged } from '@/utils/checkin'
-import { dateRange, longDate, yearOf } from '@/utils/date'
+import { longDate, shortRange, yearOf } from '@/utils/date'
 import type { DateKey, TrackerId, WeekDay } from '@/types/entry'
 
 // One week as a chart, with ‹ › to move between weeks: bars for sleep and steps (with the goal line), level dots
@@ -41,11 +41,11 @@ const title = computed(() => {
   return props.nextDisabled ? weekTitle : weekTitle.replace(' this week', '')
 })
 
-// "5 to 11 October", with the year once it isn't this one
+// "5 – 11 Oct", with the year once it isn't this one
 const range = computed(() => {
   const first = props.days[0]?.date ?? ''
   const last = props.days[6]?.date ?? ''
-  const text = dateRange(first, last)
+  const text = shortRange(first, last)
   return yearOf(last) === yearOf(props.todayKey) ? text : `${text} ${yearOf(last)}`
 })
 const isBars = computed(() => isBarTracker(props.trackerId))

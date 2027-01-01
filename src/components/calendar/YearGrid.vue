@@ -49,8 +49,6 @@ function moveYear(delta: number): void {
 
 <template>
   <GlassCard :aria-label="`${name} calendar for ${year}`">
-    <h2 class="year-grid__title">{{ name }} calendar</h2>
-
     <PeriodSwitcher
       :title="String(year)"
       previous-label="Previous year"
@@ -108,10 +106,6 @@ function moveYear(delta: number): void {
 <style scoped lang="scss">
 $day-column: 18px;
 $row: 20px;
-
-.year-grid__title {
-  @include type('heading');
-}
 
 .year-grid__tray {
   display: flex;
