@@ -17,10 +17,12 @@ import { isLogged } from '@/utils/checkin'
 import {
   dateKeyOf,
   dateRange,
+  daysBefore,
   daysInMonth,
   monthName,
   monthOf,
   parseDateKey,
+  weekOf,
   yearOf,
 } from '@/utils/date'
 import { summarize } from '@/utils/stats'
@@ -85,10 +87,47 @@ watch(year, () => {
   if (isThisYear.value && month.value > thisMonth.value) month.value = thisMonth.value
 })
 
+// The week on screen, by its Monday. It opens on this week; earlier ones go back
+// as far as their Monday is still in firstYear.
+const thisMonday = computed(() => weekOf(entries.todayKey)[0]!)
+const queryWeek = parseDateKey(route.query.week)
+const monday = ref<DateKey>(
+  queryWeek && queryWeek < thisMonday.value && yearOf(queryWeek) >= entries.firstYear
+    ? weekOf(queryWeek)[0]!
+    : thisMonday.value,
+)
+const isThisWeek = computed(() => monday.value === thisMonday.value)
+const previousMonday = computed(() => daysBefore(monday.value, 7)[6]!)
+const weekDays = computed<WeekDay[]>(() =>
+  weekOf(monday.value).map((date) => ({
+    date,
+    entry: entries.entriesByYear[yearOf(date)]?.[date],
+  })),
+)
+
+// The ‹ › arrows of the week chart
+function moveWeek(delta: -1 | 1): void {
+  buzz(TAP)
+  const [year, month, day] = monday.value.split('-').map(Number)
+  monday.value = delta < 0 ? previousMonday.value : dateKeyOf(year!, month!, day! + 7)
+}
+
+// A week across New Year needs both years loaded
+watch(
+  monday,
+  () => {
+    const years = new Set(weekDays.value.map((day) => yearOf(day.date)))
+    Promise.all([...years].map((y) => entries.fetchYear(y))).catch((error: unknown) =>
+      console.error(error),
+    )
+  },
+  { immediate: true },
+)
+
 // Another month, year or view starts without a picked day
 watch([view, year, month], () => (selectedDay.value = null))
 
-watch([view, year, month, selectedDay], () => {
+watch([view, year, month, monday, selectedDay], () => {
   const shownYear = isThisYear.value ? {} : { year: year.value }
   const query =
     view.value === 'month'
@@ -98,7 +137,11 @@ watch([view, year, month, selectedDay], () => {
           month: month.value,
           ...(selectedDay.value && { day: selectedDay.value }),
         }
-      : { view: view.value, ...shownYear }
+      : {
+          view: view.value,
+          ...shownYear,
+          ...(view.value === 'week' && !isThisWeek.value && { week: monday.value }),
+        }
   void router.replace({ query })
 })
 
@@ -111,7 +154,7 @@ const monthDays = computed<WeekDay[]>(() =>
     .map((date) => ({ date, entry: entries.entries[date] })),
 )
 
-const spanDays = computed(() => (view.value === 'month' ? monthDays.value : entries.weekEntries))
+const spanDays = computed(() => (view.value === 'month' ? monthDays.value : weekDays.value))
 const summary = computed(() =>
   summarize(
     props.trackerId,
@@ -123,19 +166,26 @@ const summary = computed(() =>
 const caption = computed(() => {
   if (view.value === 'year') return `${year.value} so far`
   if (view.value === 'month') {
-    return isThisYear.value && month.value === thisMonth.value ? 'This month so far' : 'Looking back'
+    return isThisYear.value && month.value === thisMonth.value
+      ? 'This month so far'
+      : 'Looking back'
   }
-  const week = entries.weekEntries
-  return `This week · ${dateRange(week[0]?.date ?? '', week[6]?.date ?? '')}`
+  const week = weekDays.value
+  const label = isThisWeek.value ? 'This week' : 'Looking back'
+  return `${label} · ${dateRange(week[0]?.date ?? '', week[6]?.date ?? '')}`
 })
 
 const showNotes = computed(() => props.trackerId === 'mood' && view.value !== 'year')
-const notesCaption = computed(() =>
-  view.value === 'month' ? monthName(month.value) : 'This week',
+const weekRange = computed(() =>
+  dateRange(weekDays.value[0]?.date ?? '', weekDays.value[6]?.date ?? ''),
 )
+const notesCaption = computed(() => {
+  if (view.value === 'month') return monthName(month.value)
+  return isThisWeek.value ? 'This week' : weekRange.value
+})
 const notesEmpty = computed(
   () =>
-    `No notes ${view.value === 'month' ? `in ${monthName(month.value)}` : 'this week'}. Add one when you log your mood.`,
+    `No notes ${view.value === 'month' ? `in ${monthName(month.value)}` : isThisWeek.value ? 'this week' : 'that week'}. Add one when you log your mood.`,
 )
 
 // Any day on the page (a cell, a week bar, a mood note) opens this tracker's
@@ -206,9 +256,13 @@ onMounted(async () => {
       <WeekBars
         v-if="view === 'week'"
         :tracker-id="trackerId"
-        :days="entries.weekEntries"
+        :days="weekDays"
         :today-key="entries.todayKey"
         :note="summary.weekNote"
+        :previous-disabled="yearOf(previousMonday) < entries.firstYear"
+        :next-disabled="isThisWeek"
+        @previous="moveWeek(-1)"
+        @next="moveWeek(1)"
         @pick="openDay"
       />
       <SummaryCards :summary="summary" />
