@@ -39,8 +39,7 @@ const router = useRouter()
 const isLoading = ref(true)
 
 const tracker = computed(() => TRACKERS[props.trackerId])
-// The year on screen. The month view's ‹ › can step into last year; the Year
-// tab then shows that year too.
+// The year on screen, shared by the Month and Year tabs' ‹ › arrows
 const year = computed({
   get: () => entries.selectedYear,
   set: (value: number) => {
@@ -79,6 +78,11 @@ const selectedDay = ref<DateKey | null>(
 const selectedEntry = computed(() => {
   const entry = selectedDay.value ? entries.entries[selectedDay.value] : undefined
   return entry && isLogged(props.trackerId, entry) ? entry : undefined
+})
+
+// Back in this year from the Year tab, a later month can't stay on screen
+watch(year, () => {
+  if (isThisYear.value && month.value > thisMonth.value) month.value = thisMonth.value
 })
 
 // Another month, year or view starts without a picked day
@@ -174,7 +178,8 @@ onMounted(async () => {
     <YearGrid
       v-if="view === 'year'"
       :tracker-id="trackerId"
-      :year="year"
+      v-model:year="year"
+      :first-year="entries.firstYear"
       :entries="entries.entries"
       :today-key="entries.todayKey"
       @pick="openDay"
