@@ -38,14 +38,15 @@ const card = useTemplateRef('card')
 // saves to the day it started on
 const today = entries.todayKey
 const isEditor = route.query.date !== undefined
-// The editor reaches back to 1 January of this year, like the prototype, and never
-// past today; a date that isn't real or hasn't come yet opens today instead
-const firstDay = dateKeyOf(yearOf(today), 1, 1)
+// The editor reaches back to 1 January of the earliest year it can show
+// (entries.firstYear), so last year's days stay editable after New Year, and
+// never past today; a date that isn't real or hasn't come yet opens today instead
+const firstDay = computed(() => dateKeyOf(entries.firstYear, 1, 1))
 const requested = parseDateKey(route.query.date)
 
 const isReady = ref(false)
 const step = ref(0)
-const date = ref<DateKey>(requested && requested >= firstDay && requested <= today ? requested : today)
+const date = ref<DateKey>(requested && requested <= today ? requested : today)
 const draft = ref<CheckinDraft>(draftFrom(undefined))
 
 const saved = computed(() => entries.entriesByYear[yearOf(date.value)]?.[date.value])
@@ -100,7 +101,7 @@ async function showStep(index: number): Promise<void> {
 // The address follows, so going back or reloading keeps the day.
 async function shiftDay(delta: number): Promise<void> {
   const day = dateKeyOf(yearOf(date.value), monthOf(date.value), dayOf(date.value) + delta)
-  if (day < firstDay || day > today) return
+  if (day < firstDay.value || day > today) return
 
   buzz(TAP)
   date.value = day
